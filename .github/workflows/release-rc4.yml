@@ -1,0 +1,164 @@
+name: Build and publish Workbench Kit RC4
+on:
+  push:
+    branches: [codex/release-rc4]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workbench-kit-rc4
+
+env:
+  SOURCE: 572ce0a85c216b3fc7bb1211eefa48413c2c41f6
+  VERSION: 0.2.0-rc.4
+
+jobs:
+  build:
+    if: github.repository == 'HunterWhiteMGXG/workbench_kit'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter pub get
+        working-directory: example
+      - run: dart tool/prepare_release.dart
+      - run: flutter build windows --release --no-pub
+        working-directory: example
+      - run: flutter build web --release --no-web-resources-cdn --no-wasm-dry-run --no-pub
+        working-directory: example
+      - run: dart doc --output build/api
+      - name: Package native app, web app and API documentation
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bundle = 'example/build/windows/x64/runner/Release'
+          $web = 'example/build/web'
+          $api = 'build/api'
+          if (!(Test-Path -LiteralPath "$bundle/data/app.so")) {throw 'No native app'}
+          if (!(Test-Path -LiteralPath "$web/canvaskit/canvaskit.wasm")) {throw 'No local renderer'}
+          if (!(Test-Path -LiteralPath "$api/workbench_kit/WbSelect-class.html")) {throw 'No API docs'}
+          if (!(Test-Path -LiteralPath "$bundle/url_launcher_windows_plugin.dll")) {throw 'Missing Windows URL plugin'}
+          if (!(Test-Path -LiteralPath "$api/workbench_kit/WbGridCellBuilder.html")) {throw 'Old grid API'}
+          if (!(Test-Path -LiteralPath "$web/assets/assets/samples/cover.jpg")) {throw 'Missing catalog assets'}
+          if ((Get-Content -Raw -LiteralPath "$web/version.json" | ConvertFrom-Json).build_number -ne '5') {throw 'Wrong web build'}
+          Copy-Item -LiteralPath 'LICENSE' -Destination $bundle
+          Copy-Item -LiteralPath 'LICENSE' -Destination $web
+          foreach ($item in (git ls-files -- README.md CHANGELOG.md LICENSE docs lib test tool example pubspec.yaml)) {
+            if ($item -match '^example/(windows|web)/|^example/assets/.*[.]ttf$') {continue}
+            $dst = Join-Path $api $item
+            New-Item -ItemType Directory -Force -Path (Split-Path $dst) | Out-Null
+            Copy-Item -LiteralPath $item -Destination $dst
+          }
+          New-Item -ItemType Directory -Path 'dist/files' -Force | Out-Null
+          $folders = @{'windows-x64'=$bundle; 'web'=$web; 'api'=$api}
+          foreach ($kind in $folders.Keys) {
+            $folder = $folders[$kind]
+            $unsafe = Get-ChildItem -LiteralPath $folder -File -Recurse -Force | Where-Object { $_.Name -match '^(kernel_blob[.]bin|vm_snapshot_data|isolate_snapshot_data)$|[.](pdb|wav|key|env|pem|log)$' }
+            if ($unsafe) {throw 'Unexpected file in a release bundle'}
+            [System.IO.Compression.ZipFile]::CreateFromDirectory($folder,"dist/files/workbench_kit-$env:VERSION-$kind.zip")
+          }
+      - run: flutter build web --release --no-web-resources-cdn --no-wasm-dry-run --no-pub --base-href /workbench_kit/
+        working-directory: example
+      - name: Stage project site
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse -LiteralPath example/build/web -Destination dist/site
+          Copy-Item -Recurse -LiteralPath build/api -Destination dist/site/api
+          Copy-Item -LiteralPath LICENSE -Destination dist/site/LICENSE
+          if (!(Select-String -Quiet -SimpleMatch '<base href="/workbench_kit/">' -LiteralPath dist/site/index.html)) {throw 'Incorrect base URL'}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc4-bundles
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc4-bundles
+          path: dist
+      - name: Check release files and verified revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/49580846012" --jq .head_sha)" = "$SOURCE"
+          gh run watch 49580846012 --exit-status --interval 20
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/49580846012" --jq .conclusion)" = success
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SOURCE"
+          test -f dist/site/api/index.html
+          test -f dist/site/canvaskit/canvaskit.wasm
+          cd dist/files
+          for kind in windows-x64 web api; do unzip -tq "workbench_kit-$VERSION-$kind.zip"; done
+          sha256sum *.zip > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Prepare the static site branch
+        run: |
+          set -euo pipefail
+          touch dist/site/.nojekyll
+          git fetch --no-tags origin refs/heads/gh-pages
+          previous=$(git rev-parse FETCH_HEAD)
+          test "$previous" = "219e7749d73dc4dbb976d375af6a83b54c77d33c"
+          git add -f -- dist/site
+          tree=$(git write-tree --prefix=dist/site/)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          commit=$(git commit-tree "$tree" -p "$previous" -m "Build Pages for Workbench Kit $VERSION")
+          git push origin "$commit:refs/heads/codex/pages-rc4"
+      - name: Publish the prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          ## Workbench Kit 0.2.0-rc.4
+
+          [在线组件目录](https://hunterwhitemgxg.github.io/workbench_kit/) · [资源工作台](https://hunterwhitemgxg.github.io/workbench_kit/?page=workspace) · [多面板编辑器](https://hunterwhitemgxg.github.io/workbench_kit/?page=studio) · [API 文档](https://hunterwhitemgxg.github.io/workbench_kit/api/)
+
+          ### 本版改进
+
+          - 十个组件都有可交互示例、常用参数说明和可复制的 Dart 调用片段。按 Ctrl+K 可以搜索中文名或类名。
+          - WbDataGrid 支持鼠标拖选、初始选区、行号、自定义单元格和行高。旧用法保持兼容。
+          - 修复 Web 无障碍模式下无法读到安装命令和导入语句的问题。原有综合示例仍可从右上角进入。
+
+          ![数据表格与代码预览](https://raw.githubusercontent.com/HunterWhiteMGXG/workbench_kit/v0.2.0-rc.4/docs/images/component-lab.png)
+
+          ### 试用
+
+          ```yaml
+          dependencies:
+            workbench_kit:
+              git:
+                url: https://github.com/HunterWhiteMGXG/workbench_kit.git
+                ref: v0.2.0-rc.4
+          ```
+
+          核心库仅依赖 Flutter SDK。Windows x64 示例未签名，请完整解压后运行 `workbench_kit_example.exe`。Web 示例需通过 HTTP 从站点根目录提供。示例数据保存在内存中。三个 ZIP 文件可用 SHA256SUMS.txt 校验。
+
+          [验收报告](https://github.com/HunterWhiteMGXG/workbench_kit/blob/v0.2.0-rc.4/docs/release.md)列出 118 项功能测试、双版本构建、Chrome 和 Edge 回归、输入与性能实测。欢迎按[独立接入模板](https://github.com/HunterWhiteMGXG/workbench_kit/blob/v0.2.0-rc.4/docs/trial.md)反馈试用结果。
+
+          MIT · GitHub 预发行版 · 尚未发布到 pub.dev
+          NOTES
+          gh release create "v$VERSION" dist/files/*.zip dist/files/SHA256SUMS.txt --target "$SOURCE" --title "Workbench Kit $VERSION" --prerelease --latest=false --notes-file "$RUNNER_TEMP/notes.md"
