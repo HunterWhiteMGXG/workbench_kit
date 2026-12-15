@@ -1,0 +1,12 @@
+# Local IDE and Flutter output
+.idea/
+*.iml
+.vscode/
+.dart_tool/
+.flutter-plugins*
+build/
+coverage/
+doc/api/
+/pubspec.lock
+*.log
+.DS_Store
