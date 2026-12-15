@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="workbench_kit library API docs, for the Dart programming language.">
+  <title>workbench_kit library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">workbench_kit</a></li>
+    <li class="self-crumb">workbench_kit.dart</li>
+  </ol>
+  <div class="self-name">workbench_kit</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar=""
+    data-below-sidebar="workbench_kit&#47;workbench_kit-library-sidebar.html">
+  
+    <div>
+      
+
+      <h1>
+        <span class="kind-library">workbench_kit</span>
+        library 
+ 
+
+      </h1>
+    </div>
+
+    
+<section class="desc markdown">
+  <p>Self-contained Flutter controls for keyboard and pointer workflows.</p>
+</section>
+
+
+    <section class="summary offset-anchor" id="classes">
+      <h2>Classes</h2>
+      <dl>
+          <dt id="WbColors">
+  <span class="name "><a href="../workbench_kit/WbColors-class.html">WbColors</a></span> 
+
+</dt>
+<dd>
+  Semantic colors for controls and the surfaces that host them.
+</dd>
+
+          <dt id="WbCommand">
+  <span class="name "><a href="../workbench_kit/WbCommand-class.html">WbCommand</a></span> 
+
+</dt>
+<dd>
+  One local action. A non-null <a href="../workbench_kit/WbCommand/disabledReason.html">disabledReason</a> result prevents execution.
+</dd>
+
+          <dt id="WbCommandPalette">
+  <span class="name "><a href="../workbench_kit/WbCommandPalette-class.html">WbCommandPalette</a></span> 
+
+</dt>
+<dd>
+  Opens a searchable, keyboard-navigable view of the nearest command scope.
+</dd>
+
+          <dt id="WbCommandScope">
+  <span class="name "><a href="../workbench_kit/WbCommandScope-class.html">WbCommandScope</a></span> 
+
+</dt>
+<dd>
+  Local commands shadow matching IDs in ancestor scopes. No global listener.
+</dd>
+
+          <dt id="WbCommandScopeState">
+  <span class="name "><a href="../workbench_kit/WbCommandScopeState-class.html">WbCommandScopeState</a></span> 
+
+</dt>
+<dd>
+  Resolves commands at execution time, including shortcuts and recent entries.
+</dd>
+
+          <dt id="WbContextMenu">
+  <span class="name "><a href="../workbench_kit/WbContextMenu-class.html">WbContextMenu</a></span> 
+
+</dt>
+<dd>
+  Right click, long press, the menu key or Shift+F10 on a focused descendant.
+</dd>
+
+          <dt id="WbDataGrid">
+  <span class="name "><a href="../workbench_kit/WbDataGrid-class.html">WbDataGrid</a></span> 
+
+</dt>
+<dd>
+  A lazy row view for text data. Supports range navigation, TSV copy/paste,
+local drafts, validation, cancellation and asynchronous batch commits.
+</dd>
+
+          <dt id="WbDockLayout">
+  <span class="name "><a href="../workbench_kit/WbDockLayout-class.html">WbDockLayout</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="WbDockPanel">
+  <span class="name "><a href="../workbench_kit/WbDockPanel-class.html">WbDockPanel</a></span> 
+
+</dt>
+<dd>
+  Tab content is kept mounted when changing group or active tab.
+</dd>
+
+          <dt id="WbDockState">
+  <span class="name "><a href="../workbench_kit/WbDockState-class.html">WbDockState</a></span> 
+
+</dt>
+<dd>
+  A versioned, serializable, two-group layout. Unknown IDs are dropped and new
+panels are appended to the second group when restoring a saved layout.
+</dd>
+
+          <dt id="WbField">
+  <span class="name "><a href="../workbench_kit/WbField-class.html">WbField</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Keep one stable field instance for the lifetime of the controller. A
+validator can read sibling fields in the same immutable snapshot.
+</dd>
+
+          <dt id="WbFileExplorer">
+  <span class="name "><a href="../workbench_kit/WbFileExplorer-class.html">WbFileExplorer</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>, <span class="type-parameter">K extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A controlled tree with file actions. The host owns the model and commits
+changes only after success. Throw from an action to keep the dialog open.
+</dd>
+
+          <dt id="WbForm">
+  <span class="name "><a href="../workbench_kit/WbForm-class.html">WbForm</a></span> 
+
+</dt>
+<dd>
+  Rebuilds a form from a host-owned controller without a global model.
+</dd>
+
+          <dt id="WbFormController">
+  <span class="name "><a href="../workbench_kit/WbFormController-class.html">WbFormController</a></span> 
+
+</dt>
+<dd>
+  Owns field values, validation generations and a last-successful baseline.
+Dispose this controller in the host. All validators run on each change
+because they may depend on any other field.
+</dd>
+
+          <dt id="WbFormTextField">
+  <span class="name "><a href="../workbench_kit/WbFormTextField-class.html">WbFormTextField</a></span> 
+
+</dt>
+<dd>
+  A single-line field for a string descriptor. Other types can use arbitrary
+widgets bound via WbFormController.read and set.
+</dd>
+
+          <dt id="WbGridAdapter">
+  <span class="name "><a href="../workbench_kit/WbGridAdapter-class.html">WbGridAdapter</a></span> 
+
+</dt>
+<dd>
+  Adapts application data to a rectangular text grid. The host must either
+apply the entire batch or throw without changing any row. Change the
+widget key when replacing or reordering the underlying data set.
+</dd>
+
+          <dt id="WbGridColumn">
+  <span class="name "><a href="../workbench_kit/WbGridColumn-class.html">WbGridColumn</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="WbGridSelection">
+  <span class="name "><a href="../workbench_kit/WbGridSelection-class.html">WbGridSelection</a></span> 
+
+</dt>
+<dd>
+  Inclusive rectangle. <a href="../workbench_kit/WbGridSelection/active.html">active</a> moves while <a href="../workbench_kit/WbGridSelection/anchor.html">anchor</a> stays fixed with Shift.
+</dd>
+
+          <dt id="WbMenuItem">
+  <span class="name "><a href="../workbench_kit/WbMenuItem-class.html">WbMenuItem</a></span> 
+
+</dt>
+<dd>
+  A command reference, or a named submenu of other references.
+</dd>
+
+          <dt id="WbOptionState">
+  <span class="name "><a href="../workbench_kit/WbOptionState-class.html">WbOptionState</a></span> 
+
+</dt>
+<dd>
+  Visual state for an option's non-interactive content.
+</dd>
+
+          <dt id="WbProperty">
+  <span class="name "><a href="../workbench_kit/WbProperty-class.html">WbProperty</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A property editor for one field. Supply a different editor for each type.
+</dd>
+
+          <dt id="WbPropertyGrid">
+  <span class="name "><a href="../workbench_kit/WbPropertyGrid-class.html">WbPropertyGrid</a></span> 
+
+</dt>
+<dd>
+  Grouped property editing with per-field reset and shared form errors.
+</dd>
+
+          <dt id="WbSelect">
+  <span class="name "><a href="../workbench_kit/WbSelect-class.html">WbSelect</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>, <span class="type-parameter">K extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A controlled, searchable single-select. Requires an <a href="https://api.flutter.dev/flutter/widgets/Overlay-class.html">Overlay</a> ancestor.
+</dd>
+
+          <dt id="WbSelectController">
+  <span class="name "><a href="../workbench_kit/WbSelectController-class.html">WbSelectController</a></span> 
+
+</dt>
+<dd>
+  Opens one mounted selector from a local command. No selection state is held.
+</dd>
+
+          <dt id="WbSplitView">
+  <span class="name "><a href="../workbench_kit/WbSplitView-class.html">WbSplitView</a></span> 
+
+</dt>
+<dd>
+  Two panes in a bounded box. The ratio excludes the divider. The host keeps
+the preferred ratio across smaller windows, collapse and restoration.
+</dd>
+
+          <dt id="WbStrings">
+  <span class="name "><a href="../workbench_kit/WbStrings-class.html">WbStrings</a></span> 
+
+</dt>
+<dd>
+  Localizable control text. Use <a href="../workbench_kit/WbStrings/of.html">WbStrings.of</a> or override a single field
+with <code>WbSelect.strings</code> or <code>WbTree.strings</code>.
+</dd>
+
+          <dt id="WbTheme">
+  <span class="name "><a href="../workbench_kit/WbTheme-class.html">WbTheme</a></span> 
+
+</dt>
+<dd>
+  Optional subtree override. Without this widget, platform brightness is used.
+</dd>
+
+          <dt id="WbThemeData">
+  <span class="name "><a href="../workbench_kit/WbThemeData-class.html">WbThemeData</a></span> 
+
+</dt>
+<dd>
+  Immutable control defaults. Text inherits the host's font family.
+</dd>
+
+          <dt id="WbTree">
+  <span class="name "><a href="../workbench_kit/WbTree-class.html">WbTree</a><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>, <span class="type-parameter">K extends <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A single-tab-stop, lazy tree with controlled expansion and leaf selection.
+</dd>
+
+          <dt id="WbTreeNodeState">
+  <span class="name "><a href="../workbench_kit/WbTreeNodeState-class.html">WbTreeNodeState</a></span> 
+
+</dt>
+<dd>
+  Visual state passed to <a href="../workbench_kit/WbTree/nodeBuilder.html">WbTree.nodeBuilder</a>. Root depth is zero.
+</dd>
+
+          <dt id="WbValues">
+  <span class="name "><a href="../workbench_kit/WbValues-class.html">WbValues</a></span> 
+
+</dt>
+<dd>
+  Immutable submitted or pending values keyed by typed field descriptors.
+</dd>
+
+      </dl>
+    </section>
+
+    <section class="summary offset-anchor" id="enums">
+      <h2>Enums</h2>
+      <dl>
+          <dt id="WbDensity">
+  <span class="name "><a href="../workbench_kit/WbDensity.html">WbDensity</a></span> 
+
+</dt>
+<dd>
+  The minimum row heights for keyboard and pointer workflows.
+</dd>
+
+          <dt id="WbSplitSide">
+  <span class="name "><a href="../workbench_kit/WbSplitSide.html">WbSplitSide</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+      </dl>
+    </section>
+
+
+
+
+
+
+
+    <section class="summary offset-anchor" id="typedefs">
+      <h2>Typedefs</h2>
+      <dl>
+          
+  <dt id="WbGridCell" class="">
+  <span class="name"><a href="../workbench_kit/WbGridCell.html">WbGridCell</a></span>
+    = (<span class="field">{<span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="field-name">column</span>, </span><span class="field"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="field-name">row</span>}</span>)
+  </span>
+  
+
+</dt>
+<dd>
+  
+  
+
+</dd>
+
+
+      </dl>
+    </section>
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">workbench_kit</a></li>
+    <li class="self-crumb">workbench_kit.dart</li>
+</ol>
+
+    <h5><span class="package-name">workbench_kit</span> <span class="package-kind">package</span></h5>
+    <ol>
+      <li class="section-title">Libraries</li>
+      <li><a href="../workbench_kit/">workbench_kit</a></li>
+</ol>
+
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+    <h5>workbench_kit library</h5>
+  </div><!--/sidebar-offcanvas-right-->
+</main>
+<footer>
+  <span class="no-break">
+    workbench_kit
+      0.2.0-rc.3
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,30 @@
+name: workbench_kit
+description: Ten keyboard-friendly Flutter widgets for productivity apps, with searchable selectors, trees, commands, docking, forms and editable grids.
+version: 0.2.0-rc.3
+repository: https://github.com/HunterWhiteMGXG/workbench_kit
+publish_to: none
+topics:
+  - widgets
+  - desktop
+  - productivity
+  - data-grid
+  - forms
+screenshots:
+  - description: Resource tree and searchable assignment workflow
+    path: docs/images/workspace.png
+  - description: Docked property editor with dark theme
+    path: docs/images/studio-dark.png
+
+environment:
+  sdk: ^3.12.2
+  flutter: '>=3.44.9'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  material_ui: ^1.0.0
+  flutter_test:
+    sdk: flutter

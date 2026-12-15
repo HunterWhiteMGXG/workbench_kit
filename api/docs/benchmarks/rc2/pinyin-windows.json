@@ -1,0 +1,79 @@
+{
+  "platform": "Windows 11 x64",
+  "sdk": "Flutter 3.44.9 Profile",
+  "input": "Microsoft Pinyin, zw, Down, 1, Down, Enter",
+  "target": "example/integration_test/ime_windows.dart",
+  "passed": true,
+  "samples": [
+    {
+      "round": 1,
+      "composingRangeObserved": true,
+      "commitObserved": true,
+      "nonEmptyQueries": 1,
+      "cumulativeChanges": 1
+    },
+    {
+      "round": 2,
+      "composingRangeObserved": true,
+      "commitObserved": true,
+      "nonEmptyQueries": 1,
+      "cumulativeChanges": 2
+    },
+    {
+      "round": 3,
+      "composingRangeObserved": true,
+      "commitObserved": true,
+      "nonEmptyQueries": 1,
+      "cumulativeChanges": 3
+    },
+    {
+      "round": 4,
+      "composingRangeObserved": true,
+      "commitObserved": true,
+      "nonEmptyQueries": 1,
+      "cumulativeChanges": 4
+    },
+    {
+      "round": 5,
+      "composingRangeObserved": true,
+      "commitObserved": true,
+      "nonEmptyQueries": 1,
+      "cumulativeChanges": 5
+    },
+    {
+      "round": 6,
+      "composingRangeObserved": true,
+      "commitObserved": true,
+      "nonEmptyQueries": 1,
+      "cumulativeChanges": 6
+    },
+    {
+      "round": 7,
+      "composingRangeObserved": true,
+      "commitObserved": true,
+      "nonEmptyQueries": 1,
+      "cumulativeChanges": 7
+    },
+    {
+      "round": 8,
+      "composingRangeObserved": true,
+      "commitObserved": true,
+      "nonEmptyQueries": 1,
+      "cumulativeChanges": 8
+    },
+    {
+      "round": 9,
+      "composingRangeObserved": true,
+      "commitObserved": true,
+      "nonEmptyQueries": 1,
+      "cumulativeChanges": 9
+    },
+    {
+      "round": 10,
+      "composingRangeObserved": true,
+      "commitObserved": true,
+      "nonEmptyQueries": 1,
+      "cumulativeChanges": 10
+    }
+  ]
+}
