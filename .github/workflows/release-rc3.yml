@@ -1,0 +1,156 @@
+name: Build and publish Workbench Kit RC3
+on:
+  push:
+    branches: [codex/release-rc3]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workbench-kit-rc3
+
+env:
+  SOURCE: e2f847eed9a236e310df32ae596884de2483ee7f
+  VERSION: 0.2.0-rc.3
+
+jobs:
+  build:
+    if: github.repository == 'HunterWhiteMGXG/workbench_kit'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter pub get
+        working-directory: example
+      - run: dart tool/prepare_release.dart
+      - run: flutter build windows --release --no-pub
+        working-directory: example
+      - run: flutter build web --release --no-web-resources-cdn --no-wasm-dry-run --no-pub
+        working-directory: example
+      - run: dart doc --output build/api
+      - name: Package native app, web app and API documentation
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bundle = 'example/build/windows/x64/runner/Release'
+          $web = 'example/build/web'
+          $api = 'build/api'
+          if (!(Test-Path -LiteralPath "$bundle/data/app.so")) {throw 'No native app'}
+          if (!(Test-Path -LiteralPath "$web/canvaskit/canvaskit.wasm")) {throw 'No local renderer'}
+          if (!(Test-Path -LiteralPath "$api/workbench_kit/WbSelect-class.html")) {throw 'No API docs'}
+          Copy-Item -LiteralPath 'LICENSE' -Destination $bundle
+          Copy-Item -LiteralPath 'LICENSE' -Destination $web
+          foreach ($item in (git ls-files -- README.md CHANGELOG.md LICENSE docs lib test tool example pubspec.yaml)) {
+            if ($item -match '^example/(windows|web)/|^example/assets/.*[.]ttf$') {continue}
+            $dst = Join-Path $api $item
+            New-Item -ItemType Directory -Force -Path (Split-Path $dst) | Out-Null
+            Copy-Item -LiteralPath $item -Destination $dst
+          }
+          New-Item -ItemType Directory -Path 'dist/files' -Force | Out-Null
+          $folders = @{'windows-x64'=$bundle; 'web'=$web; 'api'=$api}
+          foreach ($kind in $folders.Keys) {
+            $folder = $folders[$kind]
+            $unsafe = Get-ChildItem -LiteralPath $folder -File -Recurse -Force | Where-Object { $_.Name -match '^(kernel_blob[.]bin|vm_snapshot_data|isolate_snapshot_data)$|[.](pdb|wav|key|env|pem|log)$' }
+            if ($unsafe) {throw 'Unexpected file in a release bundle'}
+            [System.IO.Compression.ZipFile]::CreateFromDirectory($folder,"dist/files/workbench_kit-$env:VERSION-$kind.zip")
+          }
+      - run: flutter build web --release --no-web-resources-cdn --no-wasm-dry-run --no-pub --base-href /workbench_kit/
+        working-directory: example
+      - name: Stage project site
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse -LiteralPath example/build/web -Destination dist/site
+          Copy-Item -Recurse -LiteralPath build/api -Destination dist/site/api
+          Copy-Item -LiteralPath LICENSE -Destination dist/site/LICENSE
+          if (!(Select-String -Quiet -SimpleMatch '<base href="/workbench_kit/">' -LiteralPath dist/site/index.html)) {throw 'Incorrect base URL'}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc3-bundles
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc3-bundles
+          path: dist
+      - name: Check release files and verified revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/49492662346" --jq .head_sha)" = "$SOURCE"
+          gh run watch 49492662346 --exit-status --interval 20
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/49492662346" --jq .conclusion)" = success
+          test -f dist/site/api/index.html
+          test -f dist/site/canvaskit/canvaskit.wasm
+          cd dist/files
+          for kind in windows-x64 web api; do unzip -tq "workbench_kit-$VERSION-$kind.zip"; done
+          sha256sum *.zip > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Prepare the static site branch
+        run: |
+          set -euo pipefail
+          touch dist/site/.nojekyll
+          git add -f -- dist/site
+          tree=$(git write-tree --prefix=dist/site/)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          commit=$(git commit-tree "$tree" -m "Build Pages for Workbench Kit $VERSION")
+          git push origin "$commit:refs/heads/codex/pages-rc3"
+      - name: Publish the prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          ## Workbench Kit 0.2.0-rc.3
+
+          这是面向 Flutter 桌面与 Web 生产力应用的预发行版。核心库只依赖 Flutter SDK，提供搜索选择器、树形视图、右键菜单、命令面板、分栏、文件浏览器、停靠布局、表单、属性编辑器和可编辑表格。
+
+          [组件预览](https://hunterwhitemgxg.github.io/workbench_kit/) · [资源工作台](https://hunterwhitemgxg.github.io/workbench_kit/?page=workspace) · [多面板编辑器](https://hunterwhitemgxg.github.io/workbench_kit/?page=studio) · [API 文档](https://hunterwhitemgxg.github.io/workbench_kit/api/)
+
+          ### 本版改进
+
+          - Windows 讲述人可以区分同名人员、选中状态、已跳过的停用项和目录展开状态。
+          - 微软拼音选字时保留编辑内容，提交后再查询。Web 搜索浮层翻转时保持焦点。
+          - Windows 打包排除调试内核和快照。
+
+          ### 试用
+
+          ```yaml
+          dependencies:
+            workbench_kit:
+              git:
+                url: https://github.com/HunterWhiteMGXG/workbench_kit.git
+                ref: v0.2.0-rc.3
+          ```
+
+          Windows x64 示例尚未签名，请完整解压后运行 `workbench_kit_example.exe`。Web 示例以静态站点根目录提供。示例数据保存在内存中。
+
+          [验收报告](https://github.com/HunterWhiteMGXG/workbench_kit/blob/v0.2.0-rc.3/docs/release.md)包含 105 项本地功能测试、10 轮原生拼音和讲述人实测。欢迎按[独立接入模板](https://github.com/HunterWhiteMGXG/workbench_kit/blob/v0.2.0-rc.3/docs/trial.md)反馈使用体验。
+
+          MIT · GitHub 预发行版 · 尚未发布到 pub.dev
+          NOTES
+          gh release create "v$VERSION" dist/files/*.zip dist/files/SHA256SUMS.txt --target "$SOURCE" --title "Workbench Kit $VERSION" --prerelease --latest=false --notes-file "$RUNNER_TEMP/notes.md"
