@@ -2,7 +2,11 @@
 
 [首页](../README.md) · [中文选择器示例](wb-select.md) · [中文树示例](wb-tree.md) · [English](quick-start.en.md) · [实测记录](acceptance.md)
 
-开发版统一从 `package:workbench_kit/workbench_kit.dart` 导入。宿主提供文字方向、MediaQuery 和本地化环境。菜单、命令面板与文件确认框还需要 Navigator，选择器需要 Overlay。示例依赖 Material，核心包使用 Flutter Widgets 和 Services。
+统一从 `package:workbench_kit/workbench_kit.dart` 导入。宿主提供文字方向、MediaQuery 和本地化环境。菜单、命令面板与文件确认框还需要 Navigator，选择器需要 Overlay。示例依赖 Material，核心包使用 Flutter Widgets 和 Services。
+
+## 0.2.0-rc.4 迁移
+
+[数据表格](#数据表格)增加鼠标拖选和一组可选参数。保留原有构造方式即可沿用默认布局。在[组件目录](https://hunterwhitemgxg.github.io/workbench_kit/)中按 Ctrl+K 搜索组件，切换到「API 文档」查看参数。原有示例可以从右上角「综合示例」或原链接打开。
 
 ## 0.2.0-rc.3 迁移
 
@@ -104,6 +108,10 @@ class Draft {
 [深色属性面板截图](images/studio-dark.png)展示了多值状态和单项还原。切换到同组的「尺寸表」即可试用表格。
 
 ## 数据表格
+
+按住鼠标主键拖动可选择矩形区域。用 `showRowNumbers` 显示行号，用 `rowHeight` 和 `headerHeight` 设置首选高度。大字号下行高会增加。通过 `WbGridColumn.cellBuilder` 包裹单元格文字，可以添加缩略图。编辑、读屏和剪贴板仍使用适配器的文本。
+
+`initialSelection` 只在组件挂载时生效。坐标从零开始，行号栏不计入列索引。若任一端越界则使用首格。用 `onSelectionChanged` 获取后续选区，`WbGridSelection.cellCount` 返回矩形内的单元格数。
 
 派生 `WbGridAdapter`，提供 `rowCount`、`columns`、`valueAt` 和 `commit`，按需重写 `validate`。使用 `WbDataGrid(label: '尺寸表', adapter: adapter)`。表格需有宽高约束，数据集更换或排序后用新的 Key 重置坐标。后端写入前将行坐标映射到稳定业务 ID。示例的 `_Sizes` 在等待保存前捕获目标对象。
 

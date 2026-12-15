@@ -30,6 +30,8 @@ void main() {
     );
     await tester.pumpWidget(const WorkbenchExample());
     await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('综合示例'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('紧凑'));
     await tester.tap(find.text('只读'));
     await tester.tap(find.text('代码'));
@@ -46,6 +48,8 @@ void main() {
       tester.view.physicalSize = Size(width.toDouble(), 850);
       addTearDown(tester.view.reset);
       await tester.pumpWidget(const WorkbenchExample());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('综合示例'));
       await tester.pumpAndSettle();
       expect(find.text('WbSelect'), findsOneWidget);
       expect(find.text('p-01'), findsOneWidget);

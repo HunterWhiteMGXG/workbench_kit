@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -19,6 +20,7 @@ class WbGridSelection {
   int get left => math.min(anchor.column, active.column);
   int get bottom => math.max(anchor.row, active.row);
   int get right => math.max(anchor.column, active.column);
+  int get cellCount => (right - left + 1) * (bottom - top + 1);
   bool contains(WbGridCell cell) =>
       cell.row >= top &&
       cell.row <= bottom &&
@@ -26,12 +28,22 @@ class WbGridSelection {
       cell.column <= right;
 }
 
+/// Wraps a cell's text, including any draft, for display outside edit mode.
+/// Selection, accessibility and clipboard data still use the adapter's text.
+typedef WbGridCellBuilder =
+    Widget Function(BuildContext context, WbGridCell cell, Widget text);
+
 class WbGridColumn {
-  const WbGridColumn(this.label, {this.width = 150, this.editable = true})
-    : assert(width >= 48);
+  const WbGridColumn(
+    this.label, {
+    this.width = 150,
+    this.editable = true,
+    this.cellBuilder,
+  }) : assert(width >= 48);
   final String label;
   final double width;
   final bool editable;
+  final WbGridCellBuilder? cellBuilder;
 }
 
 /// Adapts application data to a rectangular text grid. The host must either
@@ -57,7 +69,12 @@ class WbDataGrid extends StatefulWidget {
     this.onError,
     this.strings,
     this.readOnly = false,
-  });
+    this.initialSelection,
+    this.showRowNumbers = false,
+    this.rowHeight,
+    this.headerHeight,
+  }) : assert(rowHeight == null || rowHeight > 0),
+       assert(headerHeight == null || headerHeight > 0);
   final WbGridAdapter adapter;
   final String label;
   final FocusNode? focusNode;
@@ -65,6 +82,15 @@ class WbDataGrid extends StatefulWidget {
   final void Function(Object error, StackTrace stack)? onError;
   final WbStrings? strings;
   final bool readOnly;
+
+  /// Applied on mount if both endpoints exist. Does not request focus.
+  final WbGridSelection? initialSelection;
+
+  /// Adds a one-based gutter outside the selectable data columns.
+  final bool showRowNumbers;
+
+  /// Preferred heights in logical pixels, expanded for large text as needed.
+  final double? rowHeight, headerHeight;
   @override
   State<WbDataGrid> createState() => _GridState();
 }
@@ -88,6 +114,8 @@ class _GridState extends State<WbDataGrid> {
   Map<WbGridCell, String> _errors = {};
   double _height = 38;
   late List<double> _edges;
+  WbGridCell? _dragStart;
+  int? _dragPointer;
   bool _inBounds(WbGridCell p) =>
       p.row >= 0 &&
       p.column >= 0 &&
@@ -97,14 +125,27 @@ class _GridState extends State<WbDataGrid> {
       !widget.readOnly && data.columns[p.column].editable;
   String _value(WbGridCell p) => _pending[p] ?? data.valueAt(p);
   @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialSelection;
+    if (initial != null &&
+        _inBounds(initial.anchor) &&
+        _inBounds(initial.active)) {
+      _range = initial;
+    }
+  }
+
+  @override
   void didUpdateWidget(WbDataGrid oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!_inBounds(_cell) ||
-        !_inBounds(_range.anchor) ||
+    final invalid = !_inBounds(_cell) || !_inBounds(_range.anchor);
+    if (invalid ||
         _pending.keys.any((c) => !_inBounds(c)) ||
         widget.readOnly != oldWidget.readOnly) {
       _generation++;
-      _range = const WbGridSelection(_first, _first);
+      if (invalid) _range = const WbGridSelection(_first, _first);
+      _dragPointer = null;
+      _dragStart = null;
       _clear();
       _busy = false;
     }
@@ -164,6 +205,37 @@ class _GridState extends State<WbDataGrid> {
     });
     _reveal(cell);
     widget.onSelectionChanged?.call(_range);
+  }
+
+  // The hit-tested cell keeps receiving mouse moves beyond its bounds. Touch
+  // scrolling and the editor's own text selection stay with their recognizers.
+  void _drag(PointerMoveEvent event, WbGridCell start) {
+    if (event.pointer != _dragPointer ||
+        _busy ||
+        _editing != null ||
+        !_inBounds(start)) {
+      return;
+    }
+    final local = event.localPosition;
+    final x =
+        _edges[start.column] +
+        (Directionality.of(context) == TextDirection.rtl
+            ? _edges[start.column + 1] - _edges[start.column] - local.dx
+            : local.dx);
+    final column = _edges.indexWhere((edge) => edge > x);
+    final to = (
+      row: (start.row + (local.dy / _height).floor()).clamp(
+        0,
+        data.rowCount - 1,
+      ),
+      column: column < 0 ? data.columns.length - 1 : math.max(0, column - 1),
+    );
+    if (_dragStart == null) {
+      if (start == to) return;
+      _dragStart = start;
+      if (!HardwareKeyboard.instance.isShiftPressed) _select(start);
+    }
+    if (to != _cell) _select(to, extend: true);
   }
 
   void _edit(WbGridCell cell) {
@@ -374,17 +446,24 @@ class _GridState extends State<WbDataGrid> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final t = WbTheme.of(context), colors = t.colors;
-      _height = math.max(
-        t.density.height + 6,
-        MediaQuery.textScalerOf(context).scale(14) * 1.6 + 18,
-      );
-      _edges = [0];
+      final font = MediaQuery.textScalerOf(
+        context,
+      ).scale(t.body.fontSize ?? 14);
+      final minHeight = font * 1.6 + 18;
+      _height = math.max(widget.rowHeight ?? t.density.height + 6, minHeight);
+      final headerHeight = math.max(widget.headerHeight ?? _height, minHeight);
+      final gutter = widget.showRowNumbers
+          ? math.max(48.0, font * (data.rowCount.toString().length * .7 + 2.3))
+          : 0.0;
+      _edges = [gutter];
       for (final column in data.columns) {
         _edges.add(_edges.last + column.width);
       }
       if (box.hasBoundedWidth && _edges.last < box.maxWidth) {
         _edges.last = box.maxWidth;
       }
+      final edge = BorderSide(color: colors.border, width: .85);
+      final outline = BorderSide(color: colors.accent, width: 2.5);
       Widget cellView(int r, int col) {
         final p = (row: r, column: col);
         final column = data.columns[col];
@@ -393,10 +472,33 @@ class _GridState extends State<WbDataGrid> {
         final error = _errors[p];
         final text = header ? column.label : _value(p);
         final editing = p == _editing;
-        final edge = BorderSide(color: colors.border, width: .6);
+        final range = selected && _range.cellCount > 1;
+        final label = Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: t.body.copyWith(
+            color: error != null
+                ? colors.error
+                : header
+                ? colors.muted
+                : colors.foreground,
+            fontWeight: header ? FontWeight.w600 : null,
+          ),
+        );
         return Container(
           width: _edges[col + 1] - _edges[col],
-          height: _height,
+          height: header ? headerHeight : _height,
+          foregroundDecoration: range && error == null
+              ? BoxDecoration(
+                  border: BorderDirectional(
+                    start: col == _range.left ? outline : BorderSide.none,
+                    end: col == _range.right ? outline : BorderSide.none,
+                    top: r == _range.top ? outline : BorderSide.none,
+                    bottom: r == _range.bottom ? outline : BorderSide.none,
+                  ),
+                )
+              : null,
           decoration: BoxDecoration(
             color: header
                 ? colors.canvas
@@ -405,9 +507,9 @@ class _GridState extends State<WbDataGrid> {
                 : colors.surface,
             border: error != null
                 ? Border.all(color: colors.error, width: 2)
-                : active && _focused
+                : active && _focused && !range
                 ? Border.all(color: colors.accent, width: 1.5)
-                : Border(right: edge, bottom: edge),
+                : BorderDirectional(end: edge, bottom: edge),
           ),
           child: editing
               ? KitInput(
@@ -451,42 +553,53 @@ class _GridState extends State<WbDataGrid> {
                   excludeSemantics: true,
                   onTap: header ? null : () => _select(p),
                   onLongPress: !header && _writable(p) ? () => _edit(p) : null,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapDown: header
+                  child: Listener(
+                    onPointerDown: header
                         ? null
-                        : (_) => _select(
-                            p,
-                            extend: HardwareKeyboard.instance.isShiftPressed,
-                          ),
-                    onTap: header
-                        ? null
-                        : () {
-                            if (_cell != p) {
-                              _select(
-                                p,
-                                extend:
-                                    HardwareKeyboard.instance.isShiftPressed,
-                              );
-                            }
+                        : (event) {
+                            _dragStart = null;
+                            _dragPointer =
+                                event.kind == PointerDeviceKind.mouse &&
+                                    event.buttons == kPrimaryMouseButton &&
+                                    _editing == null
+                                ? event.pointer
+                                : null;
                           },
-                    onDoubleTap: header ? null : () => _edit(p),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          text,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: t.body.copyWith(
-                            color: error != null
-                                ? colors.error
-                                : header
-                                ? colors.muted
-                                : colors.foreground,
-                            fontWeight: header ? FontWeight.w600 : null,
-                          ),
+                    onPointerMove: header ? null : (event) => _drag(event, p),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapDown: header
+                          ? null
+                          : (_) => _select(
+                              p,
+                              extend: HardwareKeyboard.instance.isShiftPressed,
+                            ),
+                      onTap: header
+                          ? null
+                          : () {
+                              if (_cell != p && _dragStart != p) {
+                                _select(
+                                  p,
+                                  extend:
+                                      HardwareKeyboard.instance.isShiftPressed,
+                                );
+                              }
+                            },
+                      onDoubleTap: header ? null : () => _edit(p),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: column.width < 96
+                              ? 6
+                              : column.width >= 150 && _height >= 60
+                              ? 18
+                              : 10,
+                        ),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: header
+                              ? label
+                              : column.cellBuilder?.call(context, p, label) ??
+                                    label,
                         ),
                       ),
                     ),
@@ -497,6 +610,22 @@ class _GridState extends State<WbDataGrid> {
 
       Widget row(int r) => Row(
         children: [
+          if (widget.showRowNumbers)
+            ExcludeSemantics(
+              child: Container(
+                width: gutter,
+                height: r < 0 ? headerHeight : _height,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: r < 0 ? colors.canvas : colors.surface,
+                  border: BorderDirectional(end: edge, bottom: edge),
+                ),
+                child: Text(
+                  r < 0 ? '#' : '${r + 1}',
+                  style: t.body.copyWith(color: colors.muted),
+                ),
+              ),
+            ),
           for (var c = 0; c < data.columns.length; c++) cellView(r, c),
         ],
       );

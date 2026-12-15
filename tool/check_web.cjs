@@ -33,11 +33,14 @@ async function main() {
       }
       throw Error('Missing ' + text + '\n' + (await snapshot()).slice(-750));
     }
-    async function click(name, { role = 'button', mouse = 'left' } = {}) {
+    async function center(name, role = 'button') {
       const item = page.getByRole(role, { name, exact: true });
       const b = await item.boundingBox({ timeout: 5000 });
       assert.ok(b, 'Not visible: ' + name);
-      await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2, { button: mouse });
+      return [b.x + b.width / 2, b.y + b.height / 2];
+    }
+    async function click(name, { role = 'button', mouse = 'left' } = {}) {
+      await page.mouse.click(...await center(name, role), { button: mouse });
       await wait(340);
     }
     async function key(name) {
@@ -88,6 +91,41 @@ async function main() {
     await check('p-04');
     console.log(channel, '10 composition cycles, cancellation and assignment passed');
     await session.detach();
+
+    // Test the same catalog entry point that ships on Pages, including a
+    // real mouse drag. A keyboard-only grid test cannot catch pointer issues.
+    await page.goto('http://127.0.0.1:' + port + '/');
+    await page.locator('flt-semantics-placeholder').first().evaluate(e => e.click());
+    const version = fs.readFileSync('pubspec.yaml', 'utf8').match(/^version: (\S+)/m)[1];
+    await check('Workbench Kit v' + version);
+    await check('已选 6 个单元格');
+    await page.mouse.move(...await center('1 宽度 (px) 1920'));
+    await page.mouse.down();
+    await page.mouse.move(...await center('2 高度 (px) 1920'), { steps: 8 });
+    await page.mouse.up();
+    await check('已选 4 个单元格');
+    await click('快速开始');
+    await check('--git-ref=v' + version);
+    await key('Escape');
+    for (const [name, api] of Object.entries({
+      选择器: 'WbSelect', 表单: 'WbForm', 树形视图: 'WbTree',
+      数据表格: 'WbDataGrid', 属性面板: 'WbPropertyGrid',
+      文件浏览器: 'WbFileExplorer', 右键菜单: 'WbContextMenu',
+      命令面板: 'WbCommandPalette', 分栏: 'WbSplitView', 停靠布局: 'WbDockLayout',
+    })) {
+      await click(name);
+      await check(name + ' ' + api);
+      await check('复制代码');
+      await click('API 文档');
+      await check('package:workbench_kit/workbench_kit.dart');
+      await click('交互示例');
+      await check('复制代码');
+    }
+    await key('Control+k');
+    await page.keyboard.insertText('WbSelect');
+    await key('Enter');
+    await check('选择器 WbSelect');
+    console.log('Catalog: version, range selection, all 10 examples, API tabs and search passed');
     await open('studio');
     await click('下次操作失败', { role: 'checkbox' });
     await click('Splash.png');

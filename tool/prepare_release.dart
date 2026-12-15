@@ -69,6 +69,7 @@ Future<void> main(List<String> args) async {
     'example/integration_test',
     'example/test_driver',
     'example/assets/fonts',
+    'example/assets/samples',
     'example/web',
     'example/windows',
   ]) {
@@ -93,7 +94,13 @@ Future<void> main(List<String> args) async {
       }
       if (root == 'example/assets/fonts' &&
           !RegExp(
-            r'/(?:WorkbenchSC\.ttf|roboto-regular\.ttf|OFL\.txt|roboto_license\.txt)$',
+            r'/(?:WorkbenchSC\.ttf|roboto-regular\.ttf|RobotoMono-Regular\.ttf|TablerLab\.ttf|OFL\.txt|roboto_license\.txt|tabler_license\.txt)$',
+          ).hasMatch(path)) {
+        continue;
+      }
+      if (root == 'example/assets/samples' &&
+          !RegExp(
+            r'^example/assets/samples/(?:cover|splash|poster|banner|avatar|share|icon)\.jpg$',
           ).hasMatch(path)) {
         continue;
       }

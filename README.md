@@ -1,10 +1,14 @@
 # Workbench Kit · Flutter 生产力组件库
 
-**0.2.0-rc.3 · 2026-12-15**　十个可独立接入的 Flutter 组件。核心包仅依赖 Flutter SDK。采用 [MIT 许可](LICENSE)，当前版本通过 GitHub 提供，尚未发布到 pub.dev。
+**0.2.0-rc.4 · 2026-12-15**　十个可独立接入的 Flutter 组件。核心包仅依赖 Flutter SDK。采用 [MIT 许可](LICENSE)，当前版本通过 GitHub 提供，尚未发布到 pub.dev。
 
-[试用工作台](https://hunterwhitemgxg.github.io/workbench_kit/?page=workspace) · [试用多面板编辑器](https://hunterwhitemgxg.github.io/workbench_kit/?page=studio) · [组件预览](https://hunterwhitemgxg.github.io/workbench_kit/) · [API 文档](https://hunterwhitemgxg.github.io/workbench_kit/api/) · [下载 RC3](https://github.com/HunterWhiteMGXG/workbench_kit/releases/tag/v0.2.0-rc.3)
+[试用工作台](https://hunterwhitemgxg.github.io/workbench_kit/?page=workspace) · [试用多面板编辑器](https://hunterwhitemgxg.github.io/workbench_kit/?page=studio) · [组件预览](https://hunterwhitemgxg.github.io/workbench_kit/) · [API 文档](https://hunterwhitemgxg.github.io/workbench_kit/api/) · [下载 RC4](https://github.com/HunterWhiteMGXG/workbench_kit/releases/tag/v0.2.0-rc.4)
 
-[RC3 验证与发布](docs/release.md) · [English quick start](docs/quick-start.en.md) · [接入与迁移](docs/components.md) · [测试和限制](docs/acceptance.md)
+[RC4 验证与发布](docs/release.md) · [English quick start](docs/quick-start.en.md) · [接入与迁移](docs/components.md) · [测试和限制](docs/acceptance.md)
+
+**[在线组件目录](https://hunterwhitemgxg.github.io/workbench_kit/)**　可直接试用下方 10 个组件。按 Ctrl+K 搜索中文名或 Dart 类名，调整属性并复制调用片段。右上角「综合示例」保留了工作台、多面板和异常恢复场景。
+
+![数据表格的交互示例、属性和 Dart 调用片段](docs/images/component-lab.png)
 
 | 组件 | 已实现的主要交互 |
 | --- | --- |
@@ -16,9 +20,9 @@
 | [WbDockLayout](lib/src/layout/wb_dock_layout.dart) | 同窗双组停靠、拖放和可序列化布局 |
 | [WbForm](lib/src/forms/wb_form.dart) | 类型化字段、异步联动校验、脏状态、失败保留草稿 |
 | [WbPropertyGrid](lib/src/forms/wb_property_grid.dart) | 属性分组、行内编辑、混合值提示和逐项还原 |
-| [WbDataGrid](lib/src/grid/wb_data_grid.dart) | 数据适配器、键盘选区、TSV 复制粘贴、批量校验与提交 |
+| [WbDataGrid](lib/src/grid/wb_data_grid.dart) | 数据适配器、鼠标和键盘选区、TSV 复制粘贴、批量校验与提交 |
 
-RC3 新增 10 项回归测试，覆盖中文输入、读屏反馈、选择器重试、停用项和目录展开。详见[变更记录](CHANGELOG.md)和[实测结果](docs/release.md)。
+RC4 增加了中英文组件目录、交互示例、API 说明和可复制的调用片段。数据表格支持鼠标拖选、自定义单元格、行号和行高。详见[变更记录](CHANGELOG.md)和[实测结果](docs/release.md)。
 
 ## 运行示例
 
@@ -31,7 +35,7 @@ flutter pub get
 flutter run -d windows
 ```
 
-**多面板**　打开 `?page=studio`，右键重命名文件，拖动标签换栏，保存或恢复布局。在发布表单修改标题，再打开属性面板查看同一份草稿。尺寸表支持编辑和多行粘贴。「下次操作失败」可用于验证错误恢复。
+**多面板**　点击右上角「综合示例」并选择「多面板」，或打开 `?page=studio`，右键重命名文件，拖动标签换栏，保存或恢复布局。在发布表单修改标题，再打开属性面板查看同一份草稿。尺寸表支持编辑和多行粘贴。「下次操作失败」可用于验证错误恢复。
 
 ![多面板编辑器](docs/images/studio.png)
 
@@ -47,14 +51,14 @@ flutter run -d windows
 
 ## 接入现有项目
 
-在应用的 `pubspec.yaml` 中使用 Git 依赖，固定到已验证的 RC3 标签。
+在应用的 `pubspec.yaml` 中使用 Git 依赖，固定到已验证的 RC4 标签。
 
 ```yaml
 dependencies:
   workbench_kit:
     git:
       url: https://github.com/HunterWhiteMGXG/workbench_kit.git
-      ref: v0.2.0-rc.3
+      ref: v0.2.0-rc.4
 ```
 
 使用下载的源码时，也可以改用本地 path 依赖指向本仓库根目录。执行 `flutter pub get`，导入 `package:workbench_kit/workbench_kit.dart` 后即可使用，无需额外的全局初始化。在 StatefulWidget 的 State 中声明 `String? owner;`，再在有宽度约束的地方构建以下组件。

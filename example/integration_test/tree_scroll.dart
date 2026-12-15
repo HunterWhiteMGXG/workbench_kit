@@ -19,6 +19,8 @@ void registerTreeScrollTest() {
   testWidgets('P01 warm scroll through 10,000 visible entries', (tester) async {
     app.main();
     await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('综合示例'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('树形视图'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('万级树'));

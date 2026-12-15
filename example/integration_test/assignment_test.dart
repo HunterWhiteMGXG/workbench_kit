@@ -16,6 +16,8 @@ void main() {
   ) async {
     app.main();
     await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('综合示例'));
+    await tester.pumpAndSettle();
     Future<void> open() async {
       await tester.tapAt(tester.getCenter(find.byType(MemberRow)));
       await tester.pumpAndSettle();
@@ -50,6 +52,8 @@ void main() {
     tester,
   ) async {
     app.main();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('综合示例'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('工作台'));
     await tester.pumpAndSettle();
@@ -97,6 +101,8 @@ void main() {
     'Studio validates drafts across tabs, edits sizes and restores a layout',
     (t) async {
       app.main();
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip('综合示例'));
       await t.pumpAndSettle();
       Future<void> click(Finder element) async {
         await t.tapAt(t.getCenter(element));
