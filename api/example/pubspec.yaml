@@ -1,7 +1,7 @@
 name: workbench_kit_example
 description: Interactive Workbench Kit component gallery.
 publish_to: 'none'
-version: 0.2.0+4
+version: 0.2.0+5
 
 environment:
   sdk: ^3.12.2
@@ -11,6 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.0.0
+  url_launcher: ^6.3.3
   workbench_kit:
     path: ..
 
@@ -27,7 +28,15 @@ flutter:
   assets:
     - assets/fonts/OFL.txt
     - assets/fonts/roboto_license.txt
+    - assets/fonts/tabler_license.txt
+    - assets/samples/
   fonts:
+    - family: TablerLab
+      fonts:
+        - asset: assets/fonts/TablerLab.ttf
+    - family: RobotoMono
+      fonts:
+        - asset: assets/fonts/RobotoMono-Regular.ttf
     - family: Roboto
       fonts:
         - asset: assets/fonts/roboto-regular.ttf

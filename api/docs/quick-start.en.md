@@ -1,8 +1,8 @@
 # Workbench Kit quick start
 
-Workbench Kit provides ten keyboard-friendly widgets for Flutter productivity apps. The core depends only on the Flutter SDK. The example uses Material. The 0.2.0-rc.3 candidate was tested with Flutter 3.44.9 and 3.50.3 on Windows x64. The web builds were exercised in Chrome, with an additional Edge run on 3.50.3. The package is [MIT licensed](../LICENSE).
+Workbench Kit provides ten keyboard-friendly widgets for Flutter productivity apps. The core depends only on the Flutter SDK. The example uses Material. The 0.2.0-rc.4 candidate was tested with Flutter 3.44.9 and 3.50.3 on Windows x64. Both web builds were tested in Chrome and Edge. The package is [MIT licensed](../LICENSE).
 
-[Try the workspace](https://hunterwhitemgxg.github.io/workbench_kit/?page=workspace) · [Open Studio](https://hunterwhitemgxg.github.io/workbench_kit/?page=studio) · [API reference](https://hunterwhitemgxg.github.io/workbench_kit/api/) · [Download RC3](https://github.com/HunterWhiteMGXG/workbench_kit/releases/tag/v0.2.0-rc.3)
+[Browse components](https://hunterwhitemgxg.github.io/workbench_kit/) · [Try the workspace](https://hunterwhitemgxg.github.io/workbench_kit/?page=workspace) · [Open Studio](https://hunterwhitemgxg.github.io/workbench_kit/?page=studio) · [API reference](https://hunterwhitemgxg.github.io/workbench_kit/api/) · [Download RC4](https://github.com/HunterWhiteMGXG/workbench_kit/releases/tag/v0.2.0-rc.4)
 
 ## Run the example
 
@@ -12,7 +12,7 @@ cd example
 flutter run -d windows
 ```
 
-Use `flutter run -d chrome` for the web demo. Select EN in the header. Open **Workspace** to assign an owner, or **Studio** to rename sample files, dock tabs, edit metadata and paste dimensions. Both use in-memory data. The page query parameters are `?page=workspace`, `?page=tree` and `?page=studio`.
+Use `flutter run -d chrome` for the web demo. Use the language switch in the header. In **Examples**, open **Workspace** to assign an owner, or **Studio** to rename sample files, dock tabs, edit metadata and paste dimensions. Both use in-memory data. The page query parameters are `?page=workspace`, `?page=tree` and `?page=studio`.
 
 ## Add to an app
 
@@ -23,7 +23,7 @@ dependencies:
   workbench_kit:
     git:
       url: https://github.com/HunterWhiteMGXG/workbench_kit.git
-      ref: v0.2.0-rc.3
+      ref: v0.2.0-rc.4
 ```
 
 Run `flutter pub get` in the app. Import `package:workbench_kit/workbench_kit.dart`. A MaterialApp or WidgetsApp with a Navigator provides the normal host environment. No global initialization is required.
@@ -65,6 +65,10 @@ class _OwnerState extends State<Owner> {
 - **WbSplitView** takes a ratio, minimum sizes and an optional collapsed side. Drag the divider, press arrows to resize or double-click to collapse. **WbDockLayout** supports drag previews and two tab groups in one window. Save `layout.toJson()` in the host and restore it with `WbDockState.restore(json, panelIds)`.
 - **WbForm** and **WbPropertyGrid** can share one WbFormController per draft. Keep WbField instances stable, read dependent fields from a validation snapshot, and dispose the controller. The baseline changes only after a successful submission.
 - **WbDataGrid** reads through a WbGridAdapter. Use Shift+arrows to extend a selection, Ctrl/Cmd+C and Ctrl/Cmd+V to transfer plain TSV, F2 or Enter to edit, and Escape to discard uncommitted changes. Validate the whole batch before committing. The adapter is responsible for atomic persistence. Use a different widget key when rows are reordered.
+
+## Changes in 0.2.0-rc.4
+
+Open the [component catalog](https://hunterwhitemgxg.github.io/workbench_kit/), press Ctrl+K to search by class name, and switch between the playground and the API tab. Each snippet uses data and callbacks supplied by your app. WbDataGrid supports mouse range selection, row numbers, an initial selection, custom cell content and configurable heights. All new parameters are optional.
 
 ## Changes in 0.2.0-rc.3
 

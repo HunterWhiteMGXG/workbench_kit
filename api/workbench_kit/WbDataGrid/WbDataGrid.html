@@ -64,6 +64,10 @@
 </ol>)?, </span></li>
 <li><span class="parameter" id="param-strings"><span class="type-annotation"><a href="../../workbench_kit/WbStrings-class.html">WbStrings</a>?</span> <span class="parameter-name">strings</span>, </span></li>
 <li><span class="parameter" id="param-readOnly"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">readOnly</span> = <span class="default-value">false</span>, </span></li>
+<li><span class="parameter" id="param-initialSelection"><span class="type-annotation"><a href="../../workbench_kit/WbGridSelection-class.html">WbGridSelection</a>?</span> <span class="parameter-name">initialSelection</span>, </span></li>
+<li><span class="parameter" id="param-showRowNumbers"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">showRowNumbers</span> = <span class="default-value">false</span>, </span></li>
+<li><span class="parameter" id="param-rowHeight"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a>?</span> <span class="parameter-name">rowHeight</span>, </span></li>
+<li><span class="parameter" id="param-headerHeight"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a>?</span> <span class="parameter-name">headerHeight</span>, </span></li>
 </ol>})
     </section>
     
@@ -81,7 +85,12 @@
   this.onError,
   this.strings,
   this.readOnly = false,
-});</code></pre>
+  this.initialSelection,
+  this.showRowNumbers = false,
+  this.rowHeight,
+  this.headerHeight,
+}) : assert(rowHeight == null || rowHeight &gt; 0),
+     assert(headerHeight == null || headerHeight &gt; 0);</code></pre>
 </section>
 
 
@@ -109,7 +118,7 @@
 <footer>
   <span class="no-break">
     workbench_kit
-      0.2.0-rc.3
+      0.2.0-rc.4
   </span>
   
 </footer>

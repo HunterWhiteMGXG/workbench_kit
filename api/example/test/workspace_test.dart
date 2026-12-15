@@ -33,6 +33,7 @@ Future<void> start(
   addTearDown(t.view.reset);
   await t.pumpWidget(const WorkbenchExample());
   await t.pumpAndSettle();
+  await click(t, find.byTooltip('综合示例'));
   await click(t, find.text(tab));
   await t.pump(const Duration(milliseconds: 300));
   await t.pumpAndSettle();
@@ -364,7 +365,7 @@ void main() {
         await t.pumpAndSettle();
         expect(row('启动图'), findsOneWidget);
         expect(find.text('p-02'), findsOneWidget);
-        await click(t, find.byTooltip('深色模式'));
+        await click(t, find.byTooltip('浅色模式'));
         await click(t, find.text('EN'));
         expect(row('Splash screen'), findsOneWidget);
         expect(find.text('p-02'), findsOneWidget);

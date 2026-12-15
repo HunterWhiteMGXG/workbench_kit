@@ -44,9 +44,11 @@
       
 <section class="desc markdown">
   <h1 id="workbench-kit--flutter-">Workbench Kit · Flutter 生产力组件库</h1>
-<p><strong>0.2.0-rc.3 · 2026-12-15</strong>　十个可独立接入的 Flutter 组件。核心包仅依赖 Flutter SDK。采用 <a href="LICENSE">MIT 许可</a>，当前版本通过 GitHub 提供，尚未发布到 pub.dev。</p>
-<p><a href="https://hunterwhitemgxg.github.io/workbench_kit/?page=workspace">试用工作台</a> · <a href="https://hunterwhitemgxg.github.io/workbench_kit/?page=studio">试用多面板编辑器</a> · <a href="https://hunterwhitemgxg.github.io/workbench_kit/">组件预览</a> · <a href="https://hunterwhitemgxg.github.io/workbench_kit/api/">API 文档</a> · <a href="https://github.com/HunterWhiteMGXG/workbench_kit/releases/tag/v0.2.0-rc.3">下载 RC3</a></p>
-<p><a href="docs/release.md">RC3 验证与发布</a> · <a href="docs/quick-start.en.md">English quick start</a> · <a href="docs/components.md">接入与迁移</a> · <a href="docs/acceptance.md">测试和限制</a></p>
+<p><strong>0.2.0-rc.4 · 2026-12-15</strong>　十个可独立接入的 Flutter 组件。核心包仅依赖 Flutter SDK。采用 <a href="LICENSE">MIT 许可</a>，当前版本通过 GitHub 提供，尚未发布到 pub.dev。</p>
+<p><a href="https://hunterwhitemgxg.github.io/workbench_kit/?page=workspace">试用工作台</a> · <a href="https://hunterwhitemgxg.github.io/workbench_kit/?page=studio">试用多面板编辑器</a> · <a href="https://hunterwhitemgxg.github.io/workbench_kit/">组件预览</a> · <a href="https://hunterwhitemgxg.github.io/workbench_kit/api/">API 文档</a> · <a href="https://github.com/HunterWhiteMGXG/workbench_kit/releases/tag/v0.2.0-rc.4">下载 RC4</a></p>
+<p><a href="docs/release.md">RC4 验证与发布</a> · <a href="docs/quick-start.en.md">English quick start</a> · <a href="docs/components.md">接入与迁移</a> · <a href="docs/acceptance.md">测试和限制</a></p>
+<p><strong><a href="https://hunterwhitemgxg.github.io/workbench_kit/">在线组件目录</a></strong>　可直接试用下方 10 个组件。按 Ctrl+K 搜索中文名或 Dart 类名，调整属性并复制调用片段。右上角「综合示例」保留了工作台、多面板和异常恢复场景。</p>
+<p><img src="docs/images/component-lab.png" alt="数据表格的交互示例、属性和 Dart 调用片段"></p>
 <table>
 <thead>
 <tr>
@@ -89,11 +91,11 @@
 </tr>
 <tr>
 <td><a href="lib/src/grid/wb_data_grid.dart">WbDataGrid</a></td>
-<td>数据适配器、键盘选区、TSV 复制粘贴、批量校验与提交</td>
+<td>数据适配器、鼠标和键盘选区、TSV 复制粘贴、批量校验与提交</td>
 </tr>
 </tbody>
 </table>
-<p>RC3 新增 10 项回归测试，覆盖中文输入、读屏反馈、选择器重试、停用项和目录展开。详见<a href="CHANGELOG.md">变更记录</a>和<a href="docs/release.md">实测结果</a>。</p>
+<p>RC4 增加了中英文组件目录、交互示例、API 说明和可复制的调用片段。数据表格支持鼠标拖选、自定义单元格、行号和行高。详见<a href="CHANGELOG.md">变更记录</a>和<a href="docs/release.md">实测结果</a>。</p>
 <h2 id="">运行示例</h2>
 <p>已验证 Flutter 3.44.9 / Dart 3.12.2 和 Flutter 3.50.3 / Dart 3.14.3。进入示例后，最后一条命令也可以换成 <code>flutter run -d chrome</code>。</p>
 <pre class="language-sh"><code class="language-sh">flutter pub get
@@ -101,7 +103,7 @@ cd example
 flutter pub get
 flutter run -d windows
 </code></pre>
-<p><strong>多面板</strong>　打开 <code>?page=studio</code>，右键重命名文件，拖动标签换栏，保存或恢复布局。在发布表单修改标题，再打开属性面板查看同一份草稿。尺寸表支持编辑和多行粘贴。「下次操作失败」可用于验证错误恢复。</p>
+<p><strong>多面板</strong>　点击右上角「综合示例」并选择「多面板」，或打开 <code>?page=studio</code>，右键重命名文件，拖动标签换栏，保存或恢复布局。在发布表单修改标题，再打开属性面板查看同一份草稿。尺寸表支持编辑和多行粘贴。「下次操作失败」可用于验证错误恢复。</p>
 <p><img src="docs/images/studio.png" alt="多面板编辑器"></p>
 <p><strong>工作台</strong>　选择「首页封面」，按 Ctrl+K 搜索「更换负责人」，或右键选择同名命令。搜索「张伟」并选中设计组成员。立即切到「启动图」再返回，确认前者为 <code>p-04</code>，后者保持 <code>p-02</code>。切换「保存失败」后再做一遍，可以验证回滚和重试。示例数据只保存在内存中，切换项目、模拟场景或重置会开启新会话。</p>
 <p><img src="docs/images/workspace.png" alt="资源工作台"></p>
@@ -109,12 +111,12 @@ flutter run -d windows
 <p><strong>组件预览</strong>　单独使用选择器，测试慢响应、失败重试、空结果、只读、禁用和密度。「代码」页会随配置更新。</p>
 <p><img src="docs/images/wb-select.png" alt="WbSelect 示例"></p>
 <h2 id="-2">接入现有项目</h2>
-<p>在应用的 <code>pubspec.yaml</code> 中使用 Git 依赖，固定到已验证的 RC3 标签。</p>
+<p>在应用的 <code>pubspec.yaml</code> 中使用 Git 依赖，固定到已验证的 RC4 标签。</p>
 <pre class="language-yaml"><code class="language-yaml">dependencies:
   workbench_kit:
     git:
       url: https://github.com/HunterWhiteMGXG/workbench_kit.git
-      ref: v0.2.0-rc.3
+      ref: v0.2.0-rc.4
 </code></pre>
 <p>使用下载的源码时，也可以改用本地 path 依赖指向本仓库根目录。执行 <code>flutter pub get</code>，导入 <code>package:workbench_kit/workbench_kit.dart</code> 后即可使用，无需额外的全局初始化。在 StatefulWidget 的 State 中声明 <code>String? owner;</code>，再在有宽度约束的地方构建以下组件。</p>
 <pre class="language-dart"><code class="language-dart">WbSelect&lt;String, String&gt;(
@@ -279,7 +281,7 @@ flutter run -d windows
 <footer>
   <span class="no-break">
     workbench_kit
-      0.2.0-rc.3
+      0.2.0-rc.4
   </span>
   
 </footer>

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:workbench_kit/workbench_kit.dart';
 
+const kitTag = 'v0.2.0-rc.4';
+
 extension GalleryContext on BuildContext {
   String t(String zh, String en) =>
       Localizations.localeOf(this).languageCode == 'zh' ? zh : en;
@@ -26,23 +28,32 @@ class PageWidth extends StatelessWidget {
   );
 }
 
+class BrandMark extends StatelessWidget {
+  const BrandMark({super.key, this.color});
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: const Size(34, 28),
+    painter: _BrandPainter(color ?? context.c.accent),
+  );
+}
+
 class Brand extends StatelessWidget {
-  const Brand({super.key});
+  const Brand({super.key, this.large = false});
+  final bool large;
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      CustomPaint(
-        size: const Size(34, 28),
-        painter: _BrandPainter(context.c.accent),
-      ),
-      const SizedBox(width: 9),
+      const BrandMark(),
+      SizedBox(width: large ? 13 : 9),
       Text(
         'Workbench Kit',
         style: TextStyle(
           fontWeight: FontWeight.w700,
-          fontSize: 18,
-          letterSpacing: -.6,
+          fontSize: large ? 22 : 18,
+          letterSpacing: large ? 0 : -.6,
           color: context.c.foreground,
         ),
       ),
@@ -73,7 +84,10 @@ class _BrandPainter extends CustomPainter {
         ..lineTo(32, 3)
         ..lineTo(25, 25)
         ..close(),
-      brush..color = Color.lerp(color, const Color(0xff85baff), .6)!,
+      brush
+        ..color = color == Colors.white
+            ? color
+            : Color.lerp(color, const Color(0xff85baff), .6)!,
     );
   }
 

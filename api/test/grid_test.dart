@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +14,7 @@ class _Data extends WbGridAdapter {
   @override
   int get rowCount => 10000;
   @override
-  final columns = const [
+  List<WbGridColumn> columns = const [
     WbGridColumn('A'),
     WbGridColumn('B'),
     WbGridColumn('ID', editable: false),
@@ -55,10 +56,21 @@ void main() {
   late FocusNode focus;
   String clipboard = '';
   late WbGridSelection selection;
-  Future<void> mount(WidgetTester t) async {
+  Future<void> mount(
+    WidgetTester t, {
+    WbGridSelection? initial,
+    bool numbers = false,
+    WbGridCellBuilder? builder,
+  }) async {
     focus = FocusNode();
     addTearDown(focus.dispose);
     data = _Data();
+    if (builder != null) {
+      data.columns = [
+        WbGridColumn('A', cellBuilder: builder),
+        ...data.columns.skip(1),
+      ];
+    }
     final messenger = t.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
       if (call.method == 'Clipboard.setData') {
@@ -81,6 +93,9 @@ void main() {
               child: WbDataGrid(
                 adapter: data,
                 label: 'Sizes',
+                showRowNumbers: numbers,
+                initialSelection: initial,
+                rowHeight: numbers ? 56 : null,
                 focusNode: focus,
                 onSelectionChanged: (v) => selection = v,
               ),
@@ -92,6 +107,66 @@ void main() {
     focus.requestFocus();
     await t.pumpAndSettle();
   }
+
+  testWidgets(
+    'Visual cells and row numbers do not change copied data or editing',
+    (t) async {
+      await mount(
+        t,
+        numbers: true,
+        initial: const WbGridSelection(
+          (row: 1, column: 1),
+          (row: 0, column: 0),
+        ),
+        builder: (_, cell, text) => Row(
+          children: [
+            const Icon(Icons.image),
+            Expanded(child: text),
+          ],
+        ),
+      );
+      expect(find.byIcon(Icons.image), findsWidgets);
+      expect(find.text('#'), findsOneWidget);
+      expect(
+        t.getCenter(find.text('1.0')).dy - t.getCenter(find.text('0.0')).dy,
+        56,
+      );
+      await press(t, LogicalKeyboardKey.keyC, ctrl: true);
+      expect(clipboard, '0.0\t0.1\n1.0\t1.1');
+      await press(t, LogicalKeyboardKey.f2);
+      await t.enterText(find.byType(EditableText), 'updated');
+      await press(t, LogicalKeyboardKey.enter);
+      expect(data.saved[(row: 0, column: 0)], 'updated');
+    },
+  );
+
+  testWidgets(
+    'Invalid endpoints fall back and dragging backwards respects the row gutter',
+    (t) async {
+      await mount(
+        t,
+        numbers: true,
+        initial: const WbGridSelection(
+          (row: 0, column: 4),
+          (row: 2, column: 0),
+        ),
+      );
+      await press(t, LogicalKeyboardKey.keyC, ctrl: true);
+      expect(clipboard, '0.0');
+      final gesture = await t.startGesture(
+        t.getCenter(find.text('2.1')),
+        kind: PointerDeviceKind.mouse,
+      );
+      await gesture.moveTo(t.getCenter(find.text('1.0')));
+      await gesture.up();
+      await t.pumpAndSettle();
+      expect(selection.anchor, (row: 2, column: 1));
+      expect(selection.active, (row: 1, column: 0));
+      expect(selection.cellCount, 4);
+      await press(t, LogicalKeyboardKey.keyC, ctrl: true);
+      expect(clipboard, '1.0\t1.1\n2.0\t2.1');
+    },
+  );
 
   testWidgets(
     'A single empty cell round trips without clearing an empty clipboard',

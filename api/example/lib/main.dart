@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:workbench_kit/workbench_kit.dart';
 
 import 'gallery.dart';
+import 'lab.dart';
 import 'playground.dart';
 import 'workspace.dart';
 import 'studio.dart';
@@ -18,7 +19,12 @@ void main() {
     ], license);
     yield LicenseEntryWithLineBreaks([
       'Roboto',
+      'Roboto Mono',
     ], await rootBundle.loadString('assets/fonts/roboto_license.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Tabler Icons',
+      'flutter_tabler_icons',
+    ], await rootBundle.loadString('assets/fonts/tabler_license.txt'));
   });
   runApp(const WorkbenchExample());
 }
@@ -31,18 +37,30 @@ class WorkbenchExample extends StatefulWidget {
 }
 
 class _WorkbenchExampleState extends State<WorkbenchExample> {
-  bool _dark = false;
+  bool _inLab = !const {
+    'playground',
+    'tree',
+    'workspace',
+    'studio',
+    'design',
+  }.contains(Uri.base.queryParameters['page']);
+  late bool _dark = _inLab;
   bool _en = false;
   int _page = switch (Uri.base.queryParameters['page']) {
     'tree' => 1,
     'workspace' => 2,
     'studio' => 3,
+    'design' => 4,
     _ => 0,
   };
 
   @override
   Widget build(BuildContext context) {
-    final theme = _dark ? WbThemeData.dark : WbThemeData.light;
+    final theme = _inLab
+        ? labTheme(_dark)
+        : _dark
+        ? WbThemeData.dark
+        : WbThemeData.light;
     final colors = theme.colors;
     return MaterialApp(
       title: 'Workbench Kit',
@@ -63,6 +81,16 @@ class _WorkbenchExampleState extends State<WorkbenchExample> {
       builder: (context, child) => WbTheme(data: theme, child: child!),
       home: Builder(
         builder: (context) {
+          if (_inLab) {
+            return ComponentLab(
+              onLanguage: () => setState(() => _en = !_en),
+              onTheme: () => setState(() => _dark = !_dark),
+              onExamples: (page) => setState(() {
+                _inLab = false;
+                _page = page;
+              }),
+            );
+          }
           final width = MediaQuery.sizeOf(context).width;
           final small =
               width < 940 || MediaQuery.textScalerOf(context).scale(14) > 16;
@@ -124,6 +152,15 @@ class _WorkbenchExampleState extends State<WorkbenchExample> {
                             height: 66,
                             child: Row(
                               children: [
+                                IconButton(
+                                  tooltip: context.t(
+                                    '组件目录',
+                                    'Component catalog',
+                                  ),
+                                  onPressed: () =>
+                                      setState(() => _inLab = true),
+                                  icon: const Icon(Icons.arrow_back_rounded),
+                                ),
                                 if (small)
                                   const Expanded(
                                     child: Align(
@@ -142,7 +179,7 @@ class _WorkbenchExampleState extends State<WorkbenchExample> {
                                 ],
                                 if (!small && width >= 1100) ...[
                                   Text(
-                                    'v0.2.0-rc.3',
+                                    kitTag,
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: colors.muted,

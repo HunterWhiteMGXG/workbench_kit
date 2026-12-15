@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0-rc.4
+
+- Add a bilingual component catalog with interactive examples, API notes, search, configurable Dart snippets and responsive layouts. Keep the original integration scenarios accessible from the toolbar.
+- Support mouse range selection, optional row numbers, initial selection, custom cell content and adjustable row and header heights in WbDataGrid. Add WbGridSelection.cellCount.
+
 ## 0.2.0-rc.3
 
 - Give Windows Narrator a single focused source for option positions, selection, unavailable choices and retry results. Preserve the editing session across keyboard moves and Chinese composition.

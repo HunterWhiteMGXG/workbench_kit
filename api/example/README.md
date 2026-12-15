@@ -1,6 +1,18 @@
 # Workbench Kit 示例
 
-在本目录运行 `flutter pub get` 和 `flutter run -d windows`，或使用 `flutter run -d chrome`。顶部可切换组件预览、树形视图、工作台、多面板和设计系统。项目、文件和保存状态仅保存在内存中。
+在本目录运行 `flutter pub get` 和 `flutter run -d windows`，或使用 `flutter run -d chrome`。项目、文件和保存状态仅保存在内存中。
+
+## 组件目录
+
+[组件目录](lib/lab.dart)默认打开数据表格。按 Ctrl+K 或点击搜索框，输入「分栏」或 `WbSplitView` 即可跳转。浏览器可通过 `?component=WbDataGrid` 这样的地址直达任意组件。窄屏使用左上角菜单，属性和代码位于示例下方。
+
+- 选择组件后，在「交互示例」中操作实际控件。切换到「API 文档」再返回会保留当前示例。重置或切换组件会重新初始化示例数据。
+- 调整属性后，右侧显示对应的 Dart 调用片段。复制到项目时需提供自己的数据模型、控制器和回调。表格适配器和缩略图示例见 [asset_grid.dart](lib/asset_grid.dart)，其余示例见 [samples.dart](lib/samples.dart)。
+- 数据表格中拖动选择多个单元格，双击宽度或高度可输入 1 至 16384 的整数。按 Enter 保存，按 Esc 放弃。文件名与 ID 只读。
+
+## 综合示例
+
+点击右上角「综合示例」进入原有测试场景，点左上角返回组件目录。Web 版可用 `?page=playground`、`?page=tree` 和 `?page=design` 直达选择器、树和设计系统。
 
 - [交互页面](lib/playground.dart)包含本地检索、延迟、首次失败和无结果四种场景。
 - [模拟人员](lib/members.dart)包含两位同名可选人员和一位停用人员。
@@ -33,7 +45,7 @@ python -m http.server 63498 --bind 127.0.0.1 --directory example/build/web
 node tool/check_web.cjs 63498
 ```
 
-脚本在独立的无头浏览器中启用无障碍，验证重命名失败后键盘重试、F2 直接编辑尺寸、命令和指派、搜索浮层上下翻转后保留输入焦点、失败重试、树首尾跳转。滚动时的浏览器回调间隔写入 `.dart_tool/web-scroll-chrome.json`。在命令末尾追加 `msedge` 可改用 Edge。输入法环节使用浏览器协议合成组合输入。
+脚本在独立的无头浏览器中启用无障碍，逐一检查十个组件的示例和 API，核对安装版本、拖动选区、Ctrl+K 搜索，再验证重命名失败后键盘重试、F2 直接编辑尺寸、命令和指派、搜索浮层上下翻转后保留输入焦点、失败重试、树首尾跳转。滚动时的浏览器回调间隔写入 `.dart_tool/web-scroll-chrome.json`。在命令末尾追加 `msedge` 可改用 Edge。输入法环节使用浏览器协议合成组合输入。
 
 要验证 Chrome 呈现反馈，在包根目录对同一个本地 Web 服务运行 `node tool/check_presentation.cjs 63498`。需要安装 Chrome 和 Playwright，保持浏览器窗口可见。脚本用独立浏览器记录三轮各 300 次滚轮操作，核对滚动进度与帧数，再将相邻呈现反馈间隔写入 `.dart_tool/chrome-present.json`。p95 超过 20 ms 或采样不足时退出失败。
 
@@ -61,11 +73,13 @@ flutter drive -d windows --driver=test_driver/integration_test.dart --target=int
 
 用微软讲述人复测时，先确认示例窗口在前台。测试用数据均来自本地示例。每步等待当前提示读完，核对[实测记录](../docs/release.md)。
 
-1. 在组件预览中选「首次失败」，打开负责人，确认读出加载失败和重试。回车后应听到林静、产品组、已选中。按 Escape 返回入口。
+1. 打开「综合示例」，在组件预览中选「首次失败」，打开负责人，确认读出加载失败和重试。回车后应听到林静、产品组、已选中。按 Escape 返回入口。
 2. 改选「模拟延迟」，打开时核对加载中和结果。按下方向键时应立即跟随当前项。切换到「空结果」后打开，确认没有匹配项。
 3. 在工作台聚焦「设计稿」，用左右键收起、展开，向下到已选中的首页封面。Tab、Enter 打开负责人。用下方向键区分研发组和设计组的张伟。再下移应跳过已停用的同名人员并到达陈可。向上回到设计组并确认。
 4. Shift+Tab 返回树，切换到启动图再回首页封面，核对 p-04、p-02、p-04。切到「加载失败」场景，收起并再次展开设计稿，回车重试，再向下进入文件。
 
 ## 示例字体
+
+示例的 Roboto Mono 取自 Flutter SDK 随附的 DevTools，附带 [Apache 2.0 许可](assets/fonts/roboto_license.txt)。TablerLab 只包含目录用到的 26 个 Tabler 图标，字形和代码点来自 flutter_tabler_icons 1.43.0，附带[许可](assets/fonts/tabler_license.txt)。示例使用本地生成的素材缩略图，核心包无需加载这些资源。
 
 WorkbenchSC 是 Noto Sans SC 的示例字符子集，覆盖示例文案和常用测试词。其他输入可能触发系统或 Web 字体回退。原字体及子集遵循 [SIL OFL 1.1](assets/fonts/OFL.txt)，[许可来源](https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/OFL.txt)。Roboto 取自 Flutter SDK 的 material_fonts，附带 [Apache 2.0 许可](assets/fonts/roboto_license.txt)。这些字体只在示例中使用。
